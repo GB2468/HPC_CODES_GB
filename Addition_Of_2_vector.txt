@@ -1,0 +1,40 @@
+%%writefile vector_add.cu
+#include <iostream>
+#include <cuda_runtime.h>
+using namespace std;
+// Kernel function
+global void add(int *A, int *B, int *C)
+{
+int i = threadIdx.x; // simple indexing
+C[i] = A[i] + B[i];
+}
+int main()
+{
+int n = 5;
+int A[n] = {1, 2, 3, 4, 5};
+int B[n] = {5, 4, 3, 2, 1};
+int C[n];
+int *d_A, *d_B, *d_C;
+// Allocate memory on GPU
+cudaMalloc(&d_A, n * sizeof(int));
+cudaMalloc(&d_B, n * sizeof(int));
+cudaMalloc(&d_C, n * sizeof(int));
+// Copy data to GPU
+cudaMemcpy(d_A, A, n * sizeof(int), cudaMemcpyHostToDevice);
+cudaMemcpy(d_B, B, n * sizeof(int), cudaMemcpyHostToDevice);
+// Launch kernel (1 block, n threads)
+add<<<1, n>>>(d_A, d_B, d_C);
+// Copy result back
+cudaMemcpy(C, d_C, n * sizeof(int), cudaMemcpyDeviceToHost);
+// Print result
+cout << "Result: ";
+for (int i = 0; i < n; i++)
+{
+cout << C[i] << " ";
+}
+// Free memory
+cudaFree(d_A);
+cudaFree(d_B);
+cudaFree(d_C);
+return 0;
+}
